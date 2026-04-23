@@ -1,0 +1,84 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>МАРАФОН 100 - НОВАЯ ВЕРСИЯ</title>
+    <style>
+        :root { --accent: #38bdf8; --bg: #020617; }
+        body { background: var(--bg); color: white; font-family: sans-serif; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+        #container { background: #0f172a; padding: 30px; border-radius: 25px; width: 90%; max-width: 400px; text-align: center; border: 1px solid #1e293b; position: relative; }
+        #mute-btn { position: absolute; top: 15px; right: 15px; background: #1e293b; border: 1px solid #334155; color: white; border-radius: 50%; width: 40px; height: 40px; cursor: pointer; }
+        input { background: #1e293b; border: 2px solid #334155; color: white; padding: 12px; border-radius: 10px; width: 80%; margin-bottom: 20px; text-align: center; }
+        button.btn { background: var(--accent); color: #020617; padding: 15px; border-radius: 10px; cursor: pointer; width: 100%; border: none; font-weight: bold; margin-top: 10px; }
+        .badge { background: #db2777; padding: 4px 10px; border-radius: 10px; font-size: 11px; margin-bottom: 10px; display: inline-block; }
+    </style>
+</head>
+<body>
+    <audio id="bgMusic" loop><source src="bg.mp3" type="audio/mpeg"></audio>
+    <div id="container">
+        <button id="mute-btn" onclick="toggleMute()">🔊</button>
+        <div id="start-box">
+            <h1 style="color:var(--accent)">МАРАФОН 100</h1>
+            <input type="text" id="p-name" placeholder="@твой_ник">
+            <button class="btn" onclick="start()">ЗАПУСТИТЬ СЕРВЕР</button>
+        </div>
+        <div id="game-box" style="display:none">
+            <div id="badge-text" class="badge">QUEST</div>
+            <p id="q-text" style="font-size: 18px; margin-bottom: 20px;"></p>
+            <div id="options" style="display: grid; gap: 8px;"></div>
+        </div>
+        <div id="finish-box" style="display:none">
+            <h1>ФИНИШ!</h1>
+            <h2 id="res" style="font-size: 40px;"></h2>
+            <img src="1000007399.jpg" style="width:100%; border-radius:15px; margin-top:10px;">
+        </div>
+    </div>
+<script>
+    let pName="", score=0, cur=0;
+    const music = document.getElementById("bgMusic");
+    function toggleMute() {
+        music.muted = !music.muted;
+        document.getElementById("mute-btn").innerText = music.muted ? "🔇" : "🔊";
+    }
+    const qList = [
+        {q: "Можно ли материться в чате?", a: ["Нет", "Да"], c: 0, t: "Правила"},
+        {q: "Разрешен ли спам?", a: ["Нет", "Да"], c: 0, t: "Правила"},
+        {q: "Roblox вышел в 2006?", a: ["Да", "Нет"], c: 0, t: "Roblox"},
+        {q: "Создатель Роблокса Дэвид?", a: ["Да", "Нет"], c: 0, t: "Roblox"}
+    ];
+    for(let i=5; i<=100; i++) {
+        qList.push({q: "Вопрос №"+i+": Правила важны?", a: ["Да", "Нет"], c: 0, t: i<50?"Nastiks":"Roblox"});
+    }
+    function start() {
+        pName = document.getElementById("p-name").value;
+        if(!pName.startsWith('@')) return alert("Ник через @!");
+        music.play().catch(()=>{});
+        document.getElementById("start-box").style.display = "none";
+        document.getElementById("game-box").style.display = "block";
+        load();
+    }
+    function load() {
+        if(cur >= qList.length) return end();
+        const q = qList[cur];
+        document.getElementById("badge-text").innerText = q.t;
+        document.getElementById("q-text").innerText = q.q;
+        const opt = document.getElementById("options");
+        opt.innerHTML = "";
+        q.a.forEach((t, i) => {
+            const b = document.createElement("button");
+            b.className = "btn"; b.innerText = t;
+            b.onclick = () => { if(i==q.c) score++; cur++; load(); };
+            opt.appendChild(b);
+        });
+    }
+    function end() {
+        document.getElementById("game-box").style.display = "none";
+        document.getElementById("finish-box").style.display = "block";
+        document.getElementById("res").innerText = score + "/100";
+        fetch("https://api.telegram.org/bot8630971882:AAGgfnW26JPUiO4W0liWRKswan1_KeJylx4/sendMessage?chat_id=-1003718242650&text="+encodeURIComponent("🏆 Игрок "+pName+" набрал "+score+"/100")+"&parse_mode=Markdown");
+    }
+</script>
+</body>
+</html>
