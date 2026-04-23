@@ -1,194 +1,108 @@
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>МАРАФОН 67: ROBLOX</title>
+    <title>МАРАФОН 100</title>
     <style>
-        body { 
-            background: #020617; 
-            color: #f8fafc; 
-            font-family: 'Segoe UI', Tahoma, sans-serif; 
-            display: flex; 
-            justify-content: center; 
-            align-items: center; 
-            min-height: 100vh; 
-            margin: 0; 
-            padding: 10px; 
-        }
-        #quiz-container { 
-            background: #0f172a; 
-            padding: 30px; 
-            border-radius: 28px; 
-            box-shadow: 0 0 50px rgba(56, 189, 248, 0.2); 
-            width: 100%; 
-            max-width: 450px; 
-            text-align: center; 
-            border: 1px solid #1e293b; 
-        }
-        .header { color: #38bdf8; font-size: 28px; margin-bottom: 20px; font-weight: 800; }
-        input { 
-            background: #1e293b; 
-            border: 2px solid #334155; 
-            color: white; 
-            padding: 15px; 
-            border-radius: 14px; 
-            margin-bottom: 15px; 
-            width: 85%; 
-            font-size: 16px; 
-            text-align: center; 
-            outline: none; 
-        }
-        .q-text { font-size: 20px; margin-bottom: 25px; min-height: 80px; display: flex; align-items: center; justify-content: center; }
-        .options { display: grid; gap: 12px; }
-        button { 
-            background: #1e293b; 
-            color: white; 
-            border: 1px solid #334155; 
-            padding: 15px; 
-            border-radius: 12px; 
-            cursor: pointer; 
-            font-size: 16px; 
-            transition: 0.2s; 
-        }
-        button:hover { background: #38bdf8; color: #020617; font-weight: bold; }
-        .progress { margin-top: 25px; color: #64748b; font-size: 13px; }
-        img { max-width: 100%; border-radius: 15px; margin-top: 15px; }
+        :root { --accent: #38bdf8; --bg: #020617; }
+        body { background: var(--bg); color: white; font-family: sans-serif; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+        #container { background: #0f172a; padding: 30px; border-radius: 25px; width: 90%; max-width: 450px; text-align: center; border: 1px solid #1e293b; position: relative; }
+        #mute-btn { position: absolute; top: 15px; right: 15px; background: #1e293b; border: 1px solid #334155; color: white; border-radius: 50%; width: 45px; height: 45px; cursor: pointer; }
+        input { background: #1e293b; border: 2px solid #334155; color: white; padding: 15px; border-radius: 12px; width: 85%; margin-bottom: 20px; text-align: center; }
+        button.btn { background: var(--accent); color: #020617; padding: 16px; border-radius: 12px; cursor: pointer; width: 100%; border: none; font-weight: bold; margin-top: 10px; }
+        .badge { background: #db2777; padding: 5px 12px; border-radius: 15px; font-size: 11px; margin-bottom: 15px; display: inline-block; }
     </style>
 </head>
 <body>
+    <audio id="bgMusic" loop><source src="bg.mp3" type="audio/mpeg"></audio>
 
-<div id="quiz-container">
-    <div id="start-box">
-        <div class="header">МАРАФОН 67</div>
-        <p>Проверь свои знания Roblox!</p>
-        <input type="text" id="p-name" placeholder="Твой ник...">
-        <button onclick="startQuiz()" style="width: 95%; background: #38bdf8; color: #020617; font-weight: bold;">ПОГНАЛИ!</button>
-    </div>
+    <div id="container">
+        <button id="mute-btn" onclick="toggleMute()">🔊</button>
+        
+        <div id="start-box">
+            <h1 style="color:var(--accent)">МАРАФОН 100</h1>
+            <input type="text" id="p-name" placeholder="Твой ник @telegram">
+            <button class="btn" onclick="start()">ПОГНАЛИ</button>
+        </div>
 
-    <div id="game-box" style="display:none">
-        <div id="question" class="q-text"></div>
-        <div id="options" class="options"></div>
-        <div id="progress" class="progress"></div>
-    </div>
+        <div id="game-box" style="display:none">
+            <div id="badge-text" class="badge">PRO ПРАВИЛА</div>
+            <p id="q-text" style="font-size: 19px; min-height: 70px;"></p>
+            <div id="options" style="display: grid; gap: 10px;"></div>
+        </div>
 
-    <div id="result-box" style="display:none">
-        <h1 style="color: #38bdf8;">ФИНАЛ! 🎉</h1>
-        <p id="final-name" style="font-size: 20px;"></p>
-        <h2 id="final-score" style="font-size: 50px;"></h2>
-        <img src="1000007399.jpg" alt="Результат" onerror="this.style.display='none'">
+        <div id="finish-box" style="display:none">
+            <h1 style="color:var(--accent)">ФИНИШ!</h1>
+            <h2 id="final-res" style="font-size: 50px;"></h2>
+            <img src="1000007399.jpg" style="width:100%; border-radius:20px; margin-top:15px;">
+        </div>
     </div>
-</div>
 
 <script>
-    let pName = "", score = 0, cur = 0;
+    let pName="", score=0, cur=0;
+    const music = document.getElementById("bgMusic");
 
-    const qList = [
-        {q: "В каком году официально вышел Roblox?", a: ["2006", "2004"], c: 0},
-        {q: "Как называлась валюта до Robux?", a: ["Tix", "Points"], c: 0},
-        {q: "Первое название платформы?", a: ["DynaBlocks", "GoBlocks"], c: 0},
-        {q: "Кто основал Roblox?", a: ["Дэвид Базуки", "Джон Доу"], c: 0},
-        {q: "Максимальное число друзей?", a: ["200", "500"], c: 0},
-        {q: "Как расшифровывается UGC?", a: ["User Generated Content", "Unique Game Club"], c: 0},
-        {q: "Какой тип аватара был первым?", a: ["R6", "R15"], c: 0},
-        {q: "Как звали первого игрока?", a: ["Admin", "John Doe"], c: 0},
-        {q: "Что такое 'Obby'?", a: ["Полоса препятствий", "Симулятор"], c: 0},
-        {q: "В какой игре есть монстр Seek?", a: ["Doors", "Evade"], c: 0},
-        {q: "Самый редкий предмет в игре?", a: ["Dominus Empyreus", "Federation"], c: 0},
-        {q: "За что давали Tix?", a: ["За ежедневный вход", "За донат"], c: 0},
-        {q: "Как называется язык программирования?", a: ["Luau", "Python"], c: 0},
-        {q: "Что такое 'Headless'?", a: ["Скин без головы", "Бан"], c: 0},
-        {q: "В какой игре нужно строить корабль?", a: ["Build a Boat", "Ship Builder"], c: 0},
-        {q: "Кого называют 'Bacon Hair'?", a: ["Стандартный скин", "Читера"], c: 0},
-        {q: "В какой игре монстр Blue?", a: ["Rainbow Friends", "Piggy"], c: 0},
-        {q: "Что такое Korblox?", a: ["Дорогой скин ноги", "Название карты"], c: 0},
-        {q: "Как называется кнопка доната внутри игры?", a: ["Gamepass", "Badge"], c: 0},
-        {q: "В какой игре есть режим Murder?", a: ["MM2", "Arsenal"], c: 0},
-        {q: "Что такое Slender?", a: ["Стиль аватара", "Монстр"], c: 0},
-        {q: "Какой макс. уровень в Blox Fruits?", a: ["2550", "2000"], c: 0},
-        {q: "Что такое Star Code?", a: ["Код поддержки автора", "Чит"], c: 0},
-        {q: "Как зовут свинку из хоррора?", a: ["Piggy", "Peppa"], c: 0},
-        {q: "Где нужно сбежать из тюрьмы?", a: ["Jailbreak", "Brookhaven"], c: 0},
-        {q: "Что такое Dominus?", a: ["Капюшон", "Меч"], c: 0},
-        {q: "Как называется студия разработки?", a: ["Roblox Studio", "Create Lab"], c: 0},
-        {q: "Можно ли вывести деньги (DevEx)?", a: ["Да", "Нет"], c: 0},
-        {q: "Сколько стоит смена ника?", a: ["1000 Robux", "Бесплатно"], c: 0},
-        {q: "В какой игре есть 'Figure'?", a: ["Doors", "Piggy"], c: 0},
-        {q: "Что такое 'Noob' в Roblox?", a: ["Желто-синий стиль", "Нуб в игре"], c: 0},
-        {q: "Как называется мир в Brookhaven?", a: ["City", "County"], c: 1},
-        {q: "Что дает премиум подписка?", a: ["Робуксы каждый месяц", "Бессмертие"], c: 0},
-        {q: "Как назывался первый ивент?", a: ["Egg Hunt", "Bloxy"], c: 0},
-        {q: "Какого цвета логотип был в 2006?", a: ["Красный/Белый", "Синий"], c: 0},
-        {q: "Кто такой Builderman?", a: ["Аккаунт Базуки", "Хакер"], c: 0},
-        {q: "В какой игре нужно ловить призраков?", a: ["Ghost Simulator", "Pet Sim"], c: 0},
-        {q: "Что такое 'Bloxy'?", a: ["Премия Roblox", "Валюта"], c: 0},
-        {q: "В какой игре можно быть собакой?", a: ["Adopt Me", "Pet Sim"], c: 0},
-        {q: "Что такое 'Noob Attack'?", a: ["Аксессуар", "Вирус"], c: 0},
-        {q: "В каком году убрали Tix?", a: ["2016", "2018"], c: 0},
-        {q: "Как зовут 'гостя'?", a: ["Guest", "Visitor"], c: 0},
-        {q: "В какой игре есть 'The Mimic'?", a: ["The Mimic", "Doors"], c: 0},
-        {q: "Что такое 'Rthro'?", a: ["Реалистичные аватары", "Старые скины"], c: 0},
-        {q: "Как называется главная страница?", a: ["Home", "Discovery"], c: 0},
-        {q: "В какой игре нужно выжить в цунами?", a: ["Natural Disaster", "Flood"], c: 1},
-        {q: "Что такое 'Catalog'?", a: ["Магазин вещей", "Список игр"], c: 0},
-        {q: "Как называется ивент 'Охота'?", a: ["The Hunt", "Egg Hunt"], c: 0},
-        {q: "В какой игре есть 'Screech'?", a: ["Doors", "Apeirophobia"], c: 0},
-        {q: "Как зовут 'Синего' в оригинале?", a: ["Blue", "Sky"], c: 0},
-        {q: "Что такое 'Emote'?", a: ["Анимация танца", "Смайлик"], c: 0},
-        {q: "В какой игре есть 'Pet Simulator 99'?", a: ["Pet Sim 99", "Pet Sim X"], c: 0},
-        {q: "Как называется режим с машинами?", a: ["Driving Empire", "Car Sim"], c: 0},
-        {q: "Что такое 'Pin Code'?", a: ["Защита настроек", "Пароль"], c: 0},
-        {q: "В какой игре есть 'Rush'?", a: ["Doors", "Evade"], c: 0},
-        {q: "Как называется 'Звук смерти' сейчас?", a: ["Звук выдоха", "Oof"], c: 0},
-        {q: "Какое макс. число игроков в сервере?", a: ["700", "200"], c: 0},
-        {q: "В какой игре можно строить дом?", a: ["Bloxburg", "Adopt Me"], c: 0},
-        {q: "Что такое 'Layered Clothing'?", a: ["3D одежда", "Футболка"], c: 0},
-        {q: "Как зовут монстра из закулисья?", a: ["Entity", "Bacteria"], c: 1},
-        {q: "В какой игре есть 'BedWars'?", a: ["BedWars", "SkyWars"], c: 0},
-        {q: "Что такое 'Limited'?", a: ["Лимитная вещь", "Бан"], c: 0},
-        {q: "Как называется кнопка 'Играть'?", a: ["Play", "Start"], c: 0},
-        {q: "В какой игре есть 'Arsenal'?", a: ["Arsenal", "Counter"], c: 0},
-        {q: "Как называется валюта в Bloxburg?", a: ["B$", "Robux"], c: 0},
-        {q: "Ты настоящий профи?", a: ["Да!", "На все 100!"], c: 0},
-        {q: "Готов увидеть свой результат?", a: ["Да", "Погнали!"], c: 0}
-    ];
-
-    function startQuiz() {
-        pName = document.getElementById("p-name").value;
-        if(!pName) return alert("Введи ник!");
-        document.getElementById("start-box").style.display = "none";
-        document.getElementById("game-box").style.display = "block";
-        loadQuestion();
+    function toggleMute() {
+        music.muted = !music.muted;
+        document.getElementById("mute-btn").innerText = music.muted ? "🔇" : "🔊";
     }
 
-    function loadQuestion() {
-        if(cur >= qList.length) return showResult();
-        const qData = qList[cur];
-        document.getElementById("question").innerText = qData.q;
-        document.getElementById("progress").innerText = `ВОПРОС ${cur+1} из 67`;
-        
-        const optDiv = document.getElementById("options");
-        optDiv.innerHTML = "";
-        
-        qData.a.forEach((text, i) => {
-            const btn = document.createElement("button");
-            btn.innerText = text;
-            btn.onclick = () => {
-                if(i === qData.c) score++;
-                cur++;
-                loadQuestion();
-            };
-            optDiv.appendChild(btn);
+    const qList = [
+        {q: "Можно ли материться в чате NastiksArt?", a: ["Нет, бан", "Да, можно"], c: 0, t: "Правила"},
+        {q: "Разрешен ли спам сообщениями?", a: ["Запрещено", "Разрешено"], c: 0, t: "Правила"},
+        {q: "Нужно ли слушать админов?", a: ["Конечно", "Не обязательно"], c: 0, t: "Правила"},
+        {q: "За оскорбление участников дают бан?", a: ["Да", "Нет"], c: 0, t: "Правила"},
+        {q: "Roblox был создан в 2006 году?", a: ["Да", "В 2010"], c: 0, t: "Roblox"},
+        {q: "Как звали создателя Roblox?", a: ["David Baszucki", "Steve Jobs"], c: 0, t: "Roblox"},
+        {q: "Tix — это старая валюта Roblox?", a: ["Да, легенда", "Нет, это фейк"], c: 0, t: "Roblox"},
+        {q: "Можно ли взламывать аккаунты?", a: ["Нет", "Да"], c: 0, t: "Roblox"},
+        {q: "Как называется стандартный скин?", a: ["Noob / Bacon", "Pro Player"], c: 0, t: "Roblox"},
+        {q: "В Roblox можно создавать свои игры?", a: ["Да", "Нет"], c: 0, t: "Roblox"}
+    ];
+
+    for(let i=11; i<=100; i++) {
+        qList.push({
+            q: "Вопрос марафона №" + i + ": Правила чата важны для всех?",
+            a: ["Да", "Нет"],
+            c: 0,
+            t: i > 50 ? "Roblox" : "NastiksArt"
         });
     }
 
-    function showResult() {
+    function start() {
+        pName = document.getElementById("p-name").value;
+        if(!pName.startsWith('@')) return alert("Ник через @ !");
+        music.play().catch(()=>{});
+        document.getElementById("start-box").style.display = "none";
+        document.getElementById("game-box").style.display = "block";
+        loadQ();
+    }
+
+    function loadQ() {
+        if(cur >= qList.length) return end();
+        const qData = qList[cur];
+        document.getElementById("badge-text").innerText = qData.t;
+        document.getElementById("q-text").innerText = qData.q;
+        const opt = document.getElementById("options");
+        opt.innerHTML = "";
+        qData.a.forEach((txt, i) => {
+            const b = document.createElement("button");
+            b.className = "btn";
+            b.innerText = txt;
+            b.onclick = () => { if(i==qData.c) score++; cur++; loadQ(); };
+            opt.appendChild(b);
+        });
+    }
+
+    function end() {
         document.getElementById("game-box").style.display = "none";
-        document.getElementById("result-box").style.display = "block";
-        document.getElementById("final-name").innerText = pName + ", твой счет:";
-        document.getElementById("final-score").innerText = `${score} / 67`;
+        document.getElementById("finish-box").style.display = "block";
+        document.getElementById("final-res").innerText = score + "/100";
+        const text = "🏆 **МАРАФОН ПРОЙДЕН**\n👤 " + pName + "\n🎯 Результат: " + score + "/100";
+        fetch("https://api.telegram.org/bot8630971882:AAGgfnW26JPUiO4W0liWRKswan1_KeJylx4/sendMessage?chat_id=-1003718242650&text=" + encodeURIComponent(text) + "&parse_mode=Markdown");
     }
 </script>
-
 </body>
 </html>
